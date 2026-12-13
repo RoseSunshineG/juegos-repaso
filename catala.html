@@ -1,5 +1,5 @@
 <!doctype html><html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>El Tren del Dictat · Català</title>
+<title>El Tren del Català · Tema 2</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
 <style>
 :root{--bg:#fbf5e9;--panel:#fff;--fg:#2b2521;--muted:#6f655c;--line:#e6dccb;--rail:#7a5a3c;--accent:#d63c2f;--ok:#2e9e5b;--bad:#d64045;--blue:#2f6fd6;--pur:#c98a00;--yel:#e0a800;
@@ -63,6 +63,15 @@ textarea.dict:focus,input.dict:focus{outline:none;border-color:var(--accent)}
 .pd.done{background:#fde9e4;border-color:#f2b3a8;color:var(--accent)}
 .pd.now{background:var(--accent);border-color:var(--accent);color:#fff}
 .written{text-align:left;line-height:1.5;margin:0}
+.answers{display:grid;grid-template-columns:1fr;gap:10px}
+.answers.two{grid-template-columns:1fr 1fr}
+.ans{font:inherit;font-size:1.15rem;font-weight:600;border:3px solid var(--line);background:var(--panel);color:var(--fg);border-radius:16px;padding:12px;cursor:pointer;min-height:56px}
+.answers.two .ans{font-size:1.4rem}
+.ans.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.ans.wrong{background:var(--bad);border-color:var(--bad);color:#fff;animation:shake .4s}
+.ans:disabled{cursor:default}
+.gap{display:inline-block;min-width:1em;border-bottom:4px dashed var(--accent);color:var(--accent)}
+.word u{text-decoration-color:var(--accent);text-decoration-thickness:4px;text-underline-offset:6px}
 [hidden]{display:none!important}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .shake{animation:shake .4s}
@@ -70,13 +79,14 @@ textarea.dict:focus,input.dict:focus{outline:none;border-color:var(--accent)}
 </head><body>
 <div class="wrap">
   <header>
-    <h1>🚂 El Tren del Dictat</h1>
+    <h1>🚂 El Tren del Català</h1>
     <a class="home" href="index.html">⬅ Tots els jocs</a>
   </header>
   <div class="tabs">
     <button class="tab" data-t="fra" aria-pressed="true">✏️ Frase a frase</button>
     <button class="tab" data-t="par" aria-pressed="false">🎯 Paraules difícils</button>
     <button class="tab" data-t="seg" aria-pressed="false">📖 Dictat seguit</button>
+    <button class="tab" data-t="tem" aria-pressed="false">🧠 Control Tema 2</button>
   </div>
   <div class="track"><div class="rails"></div><div class="station"><b>⚑</b>ESTACIÓ</div><svg class="train" id="train" viewBox="0 0 96 44"></svg></div>
   <div class="pill" id="score">Dictat preparat 2</div>
@@ -212,13 +222,18 @@ function fraIntro(){stopSpeak();moveTrain(0,1);$("score").textContent=DICTAT.t;
   bindWhere(fraIntro);$("go").onclick=()=>{fI=0;fOk=0;fAns=[];fraShow()}}
 function fraParts(i){const f=DICTAT.frases[i],last=i===DICTAT.frases.length-1;
   return f.parts.map((p,k)=>({raw:p,say:voz(p,last&&k===f.parts.length-1)}))}
-function fraPlay(rate=.75){const ps=fraParts(fI);
-  speakSeq(ps,rate,raw=>1200+words(raw)*(where==="llibreta"?1500:1100),k=>{if($("fInfo"))$("fInfo").textContent=`🔊 Tros ${k+1} de ${ps.length}`},()=>{if($("fInfo"))$("fInfo").textContent="✏️ Ja pots acabar d'escriure. Vols que ho repeteixi?"})}
+let fCur=0,fRate=.75,fPlaying=false;
+function fraBtn(){const b=$("fP");if(!b)return;b.textContent=fPlaying?"⏸ Pausa":"▶️ Seguir";b.style.background=fPlaying?"var(--accent)":"var(--ok)"}
+function fraPlay(rate=.75,from=0){const ps=fraParts(fI);fRate=rate;fPlaying=true;fraBtn();
+  speakSeq(ps.slice(from),rate,raw=>1200+words(raw)*(where==="llibreta"?1500:1100),k=>{fCur=from+k;if($("fInfo"))$("fInfo").textContent=`🔊 Tros ${fCur+1} de ${ps.length}`},()=>{fPlaying=false;fCur=0;fraBtn();if($("fInfo"))$("fInfo").textContent="✏️ Ja pots acabar d'escriure. Vols que ho repeteixi?"})}
+function fraPause(){if(fPlaying){stopSpeak();fPlaying=false;fraBtn();if($("fInfo"))$("fInfo").textContent=`⏸ En pausa al tros ${fCur+1}. Prem ▶️ Seguir quan estiguis a punt.`}
+  else fraPlay(fRate,fCur)}
 function fraShow(){fChecked=false;const N=DICTAT.frases.length,f=DICTAT.frases[fI];
   $("score").textContent=`${DICTAT.t} · Frase ${fI+1} de ${N}`;moveTrain(fI,N);
   const pant=where==="pantalla";
   $("stage").innerHTML=`<div class="card"><div class="cat">ESCOLTA I ESCRIU · FRASE ${fI+1} DE ${N}</div>
    <div class="row"><button class="btn" id="fT">🧩 A trossets</button><button class="btn" id="fW" style="background:var(--yel);color:var(--fg)">🔊 Tota la frase</button><button class="btn grey" id="fS">🐢 A poc a poc</button></div>
+   <button class="btn" id="fP" style="align-self:center;font-size:1.15rem;padding:12px 26px">⏸ Pausa</button>
    <div class="pinfo" id="fInfo"></div>
    ${pant?`<textarea class="dict" id="fIn" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Escriu aquí la frase…">${esc(fAns[fI]||"")}</textarea>`
         :`<p class="q">📓 Escriu la frase a la llibreta. Quan acabis, mira com s'escriu.</p>`}
@@ -226,9 +241,11 @@ function fraShow(){fChecked=false;const N=DICTAT.frases.length,f=DICTAT.frases[f
    <div class="row" id="fBtns"><button class="big" id="fN">${pant?"✅ Corregir":"👀 Mira com s'escriu"}</button></div>
    <button class="btn grey" id="fMum" style="align-self:center;font-size:.85rem">👁 Per a la mama</button><div id="fSec"></div></div>
    ${pant&&fI>0?`<div class="card"><div class="cat">EL QUE PORTES ESCRIT</div><p class="written">${fAns.slice(0,fI).map(esc).join("<br>")}</p></div>`:""}`;
+  fCur=0;fPlaying=false;
   $("fT").onclick=()=>fraPlay(.75);
   $("fS").onclick=()=>fraPlay(.5);
-  $("fW").onclick=()=>{stopSpeak();utter(voz(f.x,fI===N-1),.8)};
+  $("fP").onclick=fraPause;
+  $("fW").onclick=()=>{stopSpeak();fPlaying=false;fCur=0;fraBtn();utter(voz(f.x,fI===N-1),.8)};
   $("fMum").onclick=()=>{$("fSec").innerHTML=$("fSec").innerHTML?"":`<div class="secret">${esc(f.x)}</div>`};
   $("fN").onclick=fraCheck;
   setTimeout(()=>{fraPlay(.75);if($("fIn"))$("fIn").focus({preventScroll:true})},400);
@@ -236,7 +253,7 @@ function fraShow(){fChecked=false;const N=DICTAT.frases.length,f=DICTAT.frases[f
 function fraCheck(){const f=DICTAT.frases[fI],N=DICTAT.frases.length,last=fI===N-1;
   if(where==="pantalla"){
     const v=$("fIn").value.trim();if(!v){$("fFix").innerHTML='<div class="fb info">Primer escriu la frase ✏️</div>';return}
-    fAns[fI]=v;stopSpeak();const r=compare(f.x,v);const good=r.err===0;if(good)fOk++;tone(good);
+    fAns[fI]=v;stopSpeak();fPlaying=false;const r=compare(f.x,v);const good=r.err===0;if(good)fOk++;tone(good);
     $("fFix").innerHTML=`<div class="corr">${r.html}</div><div class="fb ${good?"ok":"bad"}">${good?pick(PRAISE):`${r.err} ${r.err===1?"error":"errors"}`}</div>${tipsHTML(r.tips)}`;
     $("fBtns").innerHTML=`${good?"":`<button class="btn grey" id="fRe">✏️ Tornar-ho a provar</button>`}<button class="big" id="fNx">${last?"🏁 Veure el resultat":"Següent frase ➜"}</button>`;
     if($("fRe"))$("fRe").onclick=fraShow;
@@ -334,8 +351,78 @@ function segEnd(){stopSpeak();sPlaying=false;const N=DICTAT.frases.length,model=
      <p class="q">Compta els errors de la llibreta i corregeix-los. Les parts <mark style="background:#ffe08a">en groc</mark> són les difícils.</p><button class="big" id="sAg">🔁 Tornar-ho a fer</button>`}
   $("sAg").onclick=segIntro;$("sFix").scrollIntoView({behavior:"smooth",block:"start"})}
 
+/* ============ 4. CONTROL TEMA 2 ============ */
+const G='<span class="gap">?</span>';
+const gap=s=>esc(s).replace("_",G);
+const T2=[];
+// --- La H ---
+[["habitació","_abitació"],["prohibir","pro_ibir"],["història","_istòria"],["home","_ome"],["hivern","_ivern"],["adhesiu","ad_esiu"],["humor","_umor"],["humà","_umà"],["horari","_orari"],["enhorabona","en_orabona"],["herba","_erba"],["hospital","_ospital"],["vehicle","ve_icle"],["hamburguesa","_amburguesa"],["ahir","a_ir"],["rehabilitació","re_abilitació"],["hotel","_otel"],["helicòpter","_elicòpter"],["hipopòtam","_ipopòtam"],["hort","_ort"],["hola","_ola"],["hamaca","_amaca"],["aleshores","ales_ores"]]
+ .forEach(([w,g])=>T2.push({cat:"h",q:`Porta <b>h</b>?<div class="word">${gap(g)}</div>`,opts:["h","sense h"],a:"h",say:w,ex:`S'escriu <b>${w}</b>. La h no sona, l'has d'aprendre de memòria.`}));
+["ocell","oli","illa","orella","ou","abella","arbre","aigua","ombra","estiu","ara","ull"]
+ .forEach(w=>T2.push({cat:"h",q:`Porta <b>h</b>?<div class="word">${G}${esc(w)}</div>`,opts:["h","sense h"],a:"sense h",say:w,ex:`<b>${w}</b> no porta h.`}));
+// --- La R ---
+const RW={rr:"La r <b>forta entre vocals</b> s'escriu <b>rr</b>.",ini:"La r <b>forta a principi de paraula</b> s'escriu amb una sola <b>r</b>.",cons:"La r <b>forta després de consonant</b> s'escriu amb una sola <b>r</b>.",suau:"La r <b>suau</b> sempre s'escriu amb una sola <b>r</b>."};
+[["guitarra","guita_a","rr","rr"],["carro","ca_o","rr","rr"],["terra","te_a","rr","rr"],["guerra","gue_a","rr","rr"],["carrer","ca_er","rr","rr"],["córrer","có_er","rr","rr"],["torre","to_e","rr","rr"],
+ ["raqueta","_aqueta","r","ini"],["retolador","_etolador","r","ini"],["roca","_oca","r","ini"],["raïm","_aïm","r","ini"],["rei","_ei","r","ini"],["riure","_iure","r","ini"],
+ ["somriu","som_iu","r","cons"],["conreu","con_eu","r","cons"],["enrabiat","en_abiat","r","cons"],["Enric","En_ic","r","cons"],
+ ["pera","pe_a","r","suau"],["mare","ma_e","r","suau"],["farina","fa_ina","r","suau"],["perill","pe_ill","r","suau"],["aranya","a_anya","r","suau"],["cadira","cadi_a","r","suau"],["olorar","olo_ar","r","suau"]]
+ .forEach(([w,g,a,k])=>T2.push({cat:"r",q:`<b>r</b> o <b>rr</b>?<div class="word">${gap(g)}</div>`,opts:["r","rr"],a,say:w,ex:`<b>${w}</b>: ${RW[k]}`}));
+[["roca","forta"],["raqueta","forta"],["carro","forta"],["terra","forta"],["Enric","forta"],["conreu","forta"],["pera","suau"],["mare","suau"],["cadira","suau"],["aranya","suau"],["cantar","muda"],["parlar","muda"],["doctor","muda"],["senyor","muda"],["calor","muda"],["dormir","muda"],["pujar","muda"]]
+ .forEach(([w,a])=>{const i=a==="muda"?w.lastIndexOf("r"):w.search(/r/i);const hl=esc(w.slice(0,i))+`<u>${w[i]}${w[i+1]==="r"?"r":""}</u>`+esc(w.slice(i+(w[i+1]==="r"?2:1)));
+  T2.push({cat:"r",q:`Com sona la r subratllada?<div class="word">${hl}</div>`,opts:["forta","suau","muda"],a,say:w,
+   ex:a==="muda"?`A <b>${w}</b> la r del final és <b>muda</b>: s'escriu però no sona.`:a==="forta"?`A <b>${w}</b> la r és <b>forta</b> (com a riure).`:`A <b>${w}</b> la r és <b>suau</b> (com a olorar).`})});
+// --- Adjectius ---
+const GN=["masculí singular","femení singular","masculí plural","femení plural"];
+[["una camisa","blanca",1],["uns cabells","rinxolats",2],["unes sabatilles","còmodes",3],["un vestit","curt",0],["un nen","rondinaire",0],["una nena","rondinaire",1],["un gos","petit",0],["unes cases","grans",3],["uns nens","contents",2],["una flor","vermella",1],["uns llibres","nous",2],["unes pomes","vermelles",3]]
+ .forEach(([n,ad,k])=>T2.push({cat:"adj",q:`De quin gènere i nombre és?<div class="word" style="font-size:1.6rem">${n} <b style="color:var(--accent)">${ad}</b></div>`,opts:GN,a:GN[k],ex:`<b>${n} ${ad}</b> és ${GN[k]}. L'adjectiu i el nom sempre <b>concorden</b> en gènere i nombre.`}));
+[["una camisa","blanca","blanc"],["uns cabells","rinxolats","rinxolat"],["unes sabatilles","còmodes","còmode"],["un vestit","curt","curta"],["unes nenes","contentes","contents"],["uns gossos","petits","petites"],["una nena","rondinaire","rondinaira"],["una noia","alegre","alegra"]]
+ .forEach(([n,ok,ko])=>T2.push({cat:"adj",q:`Quin adjectiu va bé?<div class="word" style="font-size:1.6rem">${n} ${G}</div>`,opts:[ok,ko],a:ok,ex:ok==="rondinaire"||ok==="alegre"?`<b>${ok}</b> és <b>invariable</b>: és igual en femení i en masculí (un nen ${ok}, una nena ${ok}).`:`<b>${n} ${ok}</b>: l'adjectiu concorda amb el nom en gènere i nombre.`}));
+[["rondinaire",["blanc","curt"]],["alegre",["petit","alt"]],["gran",["bonic","nou"]],["còmode",["vermell","content"]]]
+ .forEach(([a,o])=>T2.push({cat:"adj",q:"Quin adjectiu és <b>invariable</b> (igual en femení i en masculí)?",opts:[a,...o],a,ex:`<b>${a}</b> és invariable: un nen ${a} / una nena ${a}.`}));
+[["camisa blanca","blanca","camisa"],["vestit curt","curt","vestit"],["sabatilles còmodes","còmodes","sabatilles"],["cabells rinxolats","rinxolats","cabells"]]
+ .forEach(([f,a,n])=>T2.push({cat:"adj",q:`Quina paraula és l'<b>adjectiu</b>?<div class="word" style="font-size:1.6rem">${f}</div>`,opts:[a,n],a,ex:`<b>${a}</b> és l'adjectiu: diu com és el nom <b>${n}</b>.`}));
+// --- Comparacions ---
+[["Té els cabells rossos _ fils d'or.","com",["com","que","tan"]],["En Roger és més alt _ la Rita.","que",["que","com","tan"]],["La Rita és _ alta com en Roger.","tan",["tan","més","que"]],["El cargol és _ ràpid que el tren.","menys",["menys","més","tan"]],["El tren és _ ràpid que el cargol.","més",["més","menys","tan"]],["Ets fort _ un lleó.","com",["com","que","més"]],["La girafa és més alta _ el gat.","que",["que","com","tan"]],["La meva germana és _ simpàtica com tu.","tan",["tan","més","que"]],["L'avi és menys alt _ el pare.","que",["que","com","tan"]]]
+ .forEach(([s,a,o])=>T2.push({cat:"com",q:`Completa la comparació:<div class="word" style="font-size:1.45rem">${gap(s)}</div>`,opts:o,a,ex:`${esc(s).replace("_",`<b>${a}</b>`)} Recorda: <b>com</b> · <b>més… que</b> · <b>menys… que</b> · <b>tan… com</b>.`}));
+[["Té els ulls blaus com el mar.",["Té els ulls blaus.","Té els ulls oberts."]],["El tren és més llarg que l'autobús.",["El tren és llarg.","El tren és vermell."]],["Corre tan ràpid com un guepard.",["Corre molt ràpid.","Corre pel parc."]],["És fort com un toro.",["És molt fort.","És un toro."]]]
+ .forEach(([a,o])=>T2.push({cat:"com",q:"Quina frase és una <b>comparació</b>?",opts:[a,...o],a,ex:`<b>${a}</b> compara dues coses que s'assemblen.`}));
+
+const T2CATS={tot:"🎲 Tot barrejat",h:"🤫 La H",r:"🐯 La R",adj:"🎨 Adjectius",com:"⚖️ Comparacions"};
+let tCat="tot",tList=[],tI=0,tOk=0,tFail=[];
+function temaIntro(){stopSpeak();moveTrain(0,1);$("score").textContent="Control Tema 2";
+  $("stage").innerHTML=`<div class="card"><div class="cat">🧠 CONTROL · TEMA 2</div>
+   <p class="q">Tria què vols repassar:</p>
+   <div class="mode" id="tCats">${Object.entries(T2CATS).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===tCat}">${v}</button>`).join("")}</div>
+   <button class="big" id="go">🚂 Comencem! (12 preguntes)</button></div>
+   <div class="tips">📌 <b>Repàs ràpid</b><ul>
+   <li><b>La H</b> no sona. No hi ha cap norma: cal aprendre les paraules que en porten (hivern, ahir, hort, hotel…).</li>
+   <li><b>R forta</b>: <b>r</b> a principi de paraula (roca) i després de consonant (Enric); <b>rr</b> entre vocals (carro).</li>
+   <li><b>R suau</b>: sempre <b>r</b> (pera, cadira). La <b>r final</b> sovint és <b>muda</b> (cantar, calor).</li>
+   <li><b>Adjectiu</b>: diu com és el nom i hi concorda en gènere i nombre. Alguns són <b>invariables</b> (rondinaire).</li>
+   <li><b>Comparació</b>: <b>com</b> · <b>més… que</b> · <b>menys… que</b> · <b>tan… com</b>.</li></ul></div>`;
+  $("tCats").querySelectorAll("button").forEach(b=>b.onclick=()=>{tCat=b.dataset.k;temaIntro()});
+  $("go").onclick=temaStart}
+function temaStart(){let pool=T2.filter(x=>tCat==="tot"||x.cat===tCat);
+  if(tCat==="tot"){const by=c=>shuffle(pool.filter(x=>x.cat===c)).slice(0,3);pool=shuffle([...by("h"),...by("r"),...by("adj"),...by("com")])}
+  tList=shuffle(pool).slice(0,12);tI=0;tOk=0;tFail=[];temaShow()}
+function temaShow(){const N=tList.length,x=tList[tI];moveTrain(tI,N);$("score").textContent=`${T2CATS[x.cat]} · ${tI+1} de ${N}`;
+  const opts=x.opts.length>2?shuffle(x.opts):x.opts;
+  $("stage").innerHTML=`<div class="card"><div class="cat">PREGUNTA ${tI+1} DE ${N}</div><div class="q">${x.q}</div>
+   <div class="answers${opts.length===2?" two":""}">${opts.map(o=>`<button class="ans" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+   <div id="tFb"></div></div>`;
+  $("stage").querySelectorAll(".ans").forEach(b=>b.onclick=()=>temaAns(b))}
+function temaAns(b){const x=tList[tI],ok=b.dataset.o===x.a;
+  $("stage").querySelectorAll(".ans").forEach(z=>{z.disabled=true;if(z.dataset.o===x.a)z.classList.add("right")});
+  if(!ok){b.classList.add("wrong");tFail.push(x)}else tOk++;tone(ok);
+  if(x.say){stopSpeak();utter(x.say,.8)}
+  const last=tI===tList.length-1;
+  $("tFb").innerHTML=`<div class="fb ${ok?"ok":"bad"}">${ok?pick(PRAISE):"Uy! No és aquesta."}</div><div class="tips">${x.ex}</div>
+   <button class="big" id="tN" style="margin-top:10px">${last?"🏁 Veure el resultat":"Següent ➜"}</button>`;
+  $("tN").onclick=()=>{tI++;if(tI<tList.length)temaShow();else{endCard(tOk,tList.length,temaIntro);
+    if(tFail.length)$("stage").insertAdjacentHTML("beforeend",`<div class="tips">📚 <b>Per repassar:</b><ul>${tFail.map(f=>`<li>${f.ex}</li>`).join("")}</ul></div>`)}}}
+
 /* ============ PESTANYES ============ */
-const VIEWS={fra:fraIntro,par:parIntro,seg:segIntro};
+const VIEWS={fra:fraIntro,par:parIntro,seg:segIntro,tem:temaIntro};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-pressed",x===b));VIEWS[b.dataset.t]()});
 window.addEventListener("resize",()=>{});
 fraIntro();
