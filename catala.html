@@ -1,0 +1,343 @@
+<!doctype html><html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El Tren del Dictat · Català</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#fbf5e9;--panel:#fff;--fg:#2b2521;--muted:#6f655c;--line:#e6dccb;--rail:#7a5a3c;--accent:#d63c2f;--ok:#2e9e5b;--bad:#d64045;--blue:#2f6fd6;--pur:#c98a00;--yel:#e0a800;
+ --display:"Fredoka","Trebuchet MS",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--display);font-size:18px;padding:12px 16px 30px}
+.wrap{max-width:700px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:1.45rem;margin:0}
+a.home{font-size:.9rem;color:var(--muted);text-decoration:none;font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{font:inherit;font-size:.9rem;font-weight:600;border:2px solid var(--line);background:var(--panel);color:var(--fg);border-radius:12px;padding:6px 11px;cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.pill{font-weight:600;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:4px 14px;align-self:center;text-align:center}
+.track{position:relative;height:84px;background:var(--panel);border:2px solid var(--line);border-radius:16px;overflow:hidden}
+.rails{position:absolute;left:10px;right:10px;bottom:16px;height:10px;background:repeating-linear-gradient(90deg,var(--rail) 0 6px,transparent 6px 22px)}
+.rails::before,.rails::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--rail)}
+.rails::before{top:0}.rails::after{bottom:0}
+.station{position:absolute;right:10px;bottom:28px;font-size:.72rem;font-weight:700;color:var(--muted);text-align:center;line-height:1.1}
+.station b{display:block;font-size:1.6rem;line-height:1}
+.train{position:absolute;bottom:24px;left:6px;width:96px;transition:left .7s cubic-bezier(.4,1.6,.5,1)}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px}
+.cat{font-size:.8rem;font-weight:600;letter-spacing:.12em;color:var(--muted)}
+.q{font-size:1.1rem;font-weight:500;margin:0;text-wrap:balance}
+.word{font-size:2rem;font-weight:700;margin:2px 0;line-height:1.15}
+.fb{min-height:1.4em;font-weight:600}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}.fb.info{color:var(--blue)}
+.big{font:inherit;font-size:1.15rem;font-weight:700;background:var(--accent);color:#fff;border:0;border-radius:16px;padding:13px 22px;cursor:pointer;align-self:center}
+.btn{font:inherit;font-size:1rem;font-weight:600;border:0;border-radius:14px;padding:10px 16px;cursor:pointer;color:#fff;background:var(--blue)}
+.btn.grey{background:var(--line);color:var(--fg)}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.stars{font-size:2.4rem;letter-spacing:4px;color:var(--yel)}
+.mode{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.mode button{font:inherit;font-weight:600;border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 14px;cursor:pointer;color:var(--fg)}
+.mode button[aria-pressed="true"]{border-color:var(--accent);background:#fde9e4;color:var(--accent)}
+textarea.dict,input.dict{font:inherit;font-size:1.3rem;line-height:1.4;padding:12px;border:3px solid var(--line);border-radius:14px;width:100%;color:var(--fg);resize:vertical;text-align:left}
+input.dict{text-align:center;font-size:1.6rem}
+textarea.dict:focus,input.dict:focus{outline:none;border-color:var(--accent)}
+.dcard{font:inherit;font-size:1.05rem;font-weight:600;text-align:left;border:2px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--fg);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dcard small{color:var(--muted);font-weight:500;font-size:.85rem}
+.dcard:hover{border-color:var(--accent)}
+.dlist{display:grid;gap:8px}
+.corr{font-size:1.2rem;line-height:2.2;margin:4px 0;text-align:left}
+.corr .err{display:inline-flex;flex-direction:column-reverse;vertical-align:bottom;line-height:1.15;margin:0 2px}
+.corr .err s{color:var(--bad);font-size:.85em}
+.corr .err ins{color:var(--ok);font-weight:700;text-decoration:none;background:#e3f7ea;border-radius:4px;padding:0 3px}
+.tips{text-align:left;background:#fff6dc;border-radius:12px;padding:8px 12px;font-size:1rem;color:#5b4a10}
+.tips ul{margin:4px 0 0;padding-left:1.2em;line-height:1.45}.tips b{color:var(--accent)}
+.model{font-size:1.45rem;font-weight:600;line-height:1.6;text-align:left}
+.model mark,.hl mark{background:#ffe08a;border-radius:4px;padding:0 1px;color:inherit}
+.secret{background:#f4efe6;border:2px dashed var(--line);border-radius:12px;padding:10px;font-size:1.2rem;font-weight:600}
+.warn{background:#fde9e4;color:#8a2a20;border-radius:12px;padding:10px 12px;font-size:.95rem;text-align:left}
+.player{display:flex;gap:12px;justify-content:center;align-items:flex-start}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:4px}
+.pcol span{font-size:.72rem;color:var(--muted);line-height:1.1;text-align:center;min-height:2.2em}
+.pbtn{font-size:1.6rem;width:56px;height:56px;border-radius:50%;border:0;background:var(--line);cursor:pointer}
+.pbtn.big2{width:76px;height:76px;font-size:2.2rem;background:var(--accent);box-shadow:0 4px 0 #9c2a20}
+.pinfo{font-size:.95rem;color:var(--muted);min-height:1.4em}
+.pdots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.pd{font:inherit;font-size:.85rem;font-weight:700;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.pd.done{background:#fde9e4;border-color:#f2b3a8;color:var(--accent)}
+.pd.now{background:var(--accent);border-color:var(--accent);color:#fff}
+.written{text-align:left;line-height:1.5;margin:0}
+[hidden]{display:none!important}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .4s}
+</style>
+</head><body>
+<div class="wrap">
+  <header>
+    <h1>🚂 El Tren del Dictat</h1>
+    <a class="home" href="index.html">⬅ Tots els jocs</a>
+  </header>
+  <div class="tabs">
+    <button class="tab" data-t="fra" aria-pressed="true">✏️ Frase a frase</button>
+    <button class="tab" data-t="par" aria-pressed="false">🎯 Paraules difícils</button>
+    <button class="tab" data-t="seg" aria-pressed="false">📖 Dictat seguit</button>
+  </div>
+  <div class="track"><div class="rails"></div><div class="station"><b>⚑</b>ESTACIÓ</div><svg class="train" id="train" viewBox="0 0 96 44"></svg></div>
+  <div class="pill" id="score">Dictat preparat 2</div>
+  <div id="warn"></div>
+  <div id="stage"></div>
+</div>
+
+<script>
+/* ============ CONTINGUT DEL DICTAT ============ */
+const DICTAT={t:"Dictat preparat 2",frases:[
+ {x:"Al carrer d'en Robert hi ha un hotel.",parts:["Al carrer d'en Robert","hi ha un hotel."],
+  hl:"Al ca<mark>rr</mark>er d<mark>'</mark>en <mark>R</mark>obert <mark>h</mark>i <mark>h</mark>a un <mark>h</mark>otel<mark>.</mark>"},
+ {x:"La meva mare treballa a l'hospital de Mataró.",parts:["La meva mare treballa","a l'hospital de Mataró."],
+  hl:"<mark>L</mark>a me<mark>v</mark>a mare tre<mark>b</mark>alla a l<mark>'h</mark>ospital de <mark>M</mark>atar<mark>ó</mark><mark>.</mark>"},
+ {x:"Ahir, en Roger va anar a l'hort amb el seu avi.",parts:["Ahir,","en Roger va anar","a l'hort","amb el seu avi."],
+  hl:"<mark>A</mark><mark>h</mark>ir<mark>,</mark> en <mark>R</mark>oger va anar a l<mark>'h</mark>ort am<mark>b</mark> el seu a<mark>v</mark>i<mark>.</mark>"},
+ {x:"La Rita ha dibuixat un horitzó ple de muntanyes i arbres.",parts:["La Rita","ha dibuixat","un horitzó","ple de muntanyes i arbres."],
+  hl:"<mark>L</mark>a <mark>R</mark>ita <mark>h</mark>a di<mark>b</mark>u<mark>ix</mark>at un <mark>h</mark>ori<mark>tz</mark><mark>ó</mark> ple de munta<mark>ny</mark>es i arbre<mark>s</mark><mark>.</mark>"}
+]};
+DICTAT.frases.forEach(f=>f.hl=f.hl.replace(/<\/mark><mark>/g,""));
+const PARAULES=["carrer","d'en Robert","hi ha","un hotel","la meva mare","treballa","l'hospital","Mataró","ahir","en Roger","a l'hort","amb","el seu avi","la Rita","ha dibuixat","un horitzó","muntanyes","arbres"];
+const TIPS={
+ "carrer":"<b>carrer</b> porta <b>rr</b>: dues erres al mig.",
+ "robert":"<b>Robert</b> és un nom propi: <b>majúscula</b>.",
+ "roger":"<b>Roger</b> és un nom propi: <b>majúscula</b>.",
+ "rita":"<b>Rita</b> és un nom propi: <b>majúscula</b>.",
+ "mataró":"<b>Mataró</b>: nom de ciutat amb <b>majúscula</b> i accent a la <b>ó</b>.",
+ "d'en":"<b>d'en</b> porta <b>apòstrof</b>.",
+ "hi":"<b>hi ha</b>: totes dues paraules porten <b>h</b>.",
+ "ha":"<b>ha</b> porta <b>h</b> (hi ha, ha dibuixat).",
+ "hotel":"<b>hotel</b> comença amb <b>h</b>, encara que no sona.",
+ "meva":"<b>meva</b> s'escriu amb <b>v</b>.",
+ "treballa":"<b>treballa</b> s'escriu amb <b>b</b> i <b>ll</b>.",
+ "l'hospital":"<b>l'hospital</b>: <b>l'</b> amb apòstrof i <b>hospital</b> amb <b>h</b>.",
+ "ahir":"<b>ahir</b> té una <b>h</b> amagada al mig.",
+ "l'hort":"<b>l'hort</b>: <b>l'</b> amb apòstrof i <b>hort</b> amb <b>h</b>.",
+ "amb":"<b>amb</b> acaba en <b>b</b>, encara que sembli una p.",
+ "avi":"<b>avi</b> s'escriu amb <b>v</b>.",
+ "dibuixat":"<b>dibuixat</b>: amb <b>b</b> i amb <b>ix</b>.",
+ "horitzó":"<b>horitzó</b>: <b>h</b> al principi, <b>tz</b> i accent a la <b>ó</b>.",
+ "muntanyes":"<b>muntanyes</b>: amb <b>ny</b> i acaba en <b>-es</b>.",
+ "arbres":"<b>arbres</b> és plural: acaba en <b>s</b>."
+};
+const PRAISE=["Molt bé!","Genial!","Perfecte!","Txu-txu! El tren avança!","Fantàstic!","Ets un crack!"];
+
+/* ============ UTILITATS ============ */
+const $=s=>document.getElementById(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+const esc=t=>(t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const TRAIN_SVG=`<rect x="4" y="12" width="40" height="22" rx="4" fill="var(--accent)"/><rect x="30" y="2" width="14" height="14" rx="2" fill="var(--accent)"/><rect x="33" y="5" width="8" height="7" rx="1" fill="#fff"/><rect x="10" y="4" width="8" height="10" rx="1" fill="var(--fg)"/><rect x="50" y="16" width="40" height="18" rx="4" fill="var(--yel)"/><rect x="44" y="24" width="6" height="3" fill="var(--fg)"/><circle cx="14" cy="36" r="6" fill="var(--fg)"/><circle cx="34" cy="36" r="6" fill="var(--fg)"/><circle cx="60" cy="36" r="6" fill="var(--fg)"/><circle cx="80" cy="36" r="6" fill="var(--fg)"/>`;
+$("train").innerHTML=TRAIN_SVG;
+function moveTrain(done,total){const t=$("train"),tr=t.parentElement;const max=tr.clientWidth-t.clientWidth-80;t.style.left=(6+Math.max(0,max)*Math.min(1,done/total))+"px"}
+let AC;function tone(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ (ok?[523,659,784]:[220,180]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.1;
+ o.type=ok?"triangle":"square";o.frequency.value=f;g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);
+ o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
+
+/* ---- veu en català ---- */
+let voice=null,voicesChecked=false;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();if(vs.length)voicesChecked=true;
+  voice=vs.find(v=>/^ca[-_]ES/i.test(v.lang))||vs.find(v=>/^ca\b/i.test(v.lang))||null;showWarn()}catch(e){}}
+function showWarn(){const w=$("warn");if(!w)return;
+  w.innerHTML=(voicesChecked&&!voice)?`<div class="warn">⚠️ Aquest aparell no té la <b>veu en català</b> instal·lada, i pot ser que llegeixi malament. Pots instal·lar-la a la configuració de «Text a veu» del mòbil, o que la mama llegeixi la frase amb el botó <b>👁 Per a la mama</b>.</div>`:""}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice;setTimeout(()=>{voicesChecked=true;pickVoice()},1500)}catch(e){}
+// Com es diu la puntuació en veu alta
+function voz(t,final){let v=t.replace(/,/g,", coma,");
+  if(/\.$/.test(v))v=v.replace(/\.$/,final?". Punt final.":". Punt i a part.");
+  return v}
+let gen=0,seqTimer=null,seqFall=null;
+function stopSpeak(){gen++;clearTimeout(seqTimer);clearTimeout(seqFall);try{speechSynthesis.cancel()}catch(e){}}
+function utter(text,rate,onend){try{const u=new SpeechSynthesisUtterance(text);u.lang=voice?voice.lang:"ca-ES";if(voice)u.voice=voice;u.rate=rate;
+  let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(seqFall);onend&&onend()};
+  u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);seqFall=setTimeout(fin,4000+text.length*160/rate)}catch(e){onend&&onend()}}
+// Diu una llista de trossos amb una pausa entre ells
+function speakSeq(list,rate,gapFor,onStep,onDone){stopSpeak();const my=gen;let i=0;
+  const next=()=>{if(my!==gen)return;if(i>=list.length){onDone&&onDone();return}
+    onStep&&onStep(i);const c=list[i];
+    utter(c.say,rate,()=>{if(my!==gen)return;i++;seqTimer=setTimeout(next,i<list.length?gapFor(c.raw):0)})};
+  setTimeout(next,200)}
+const words=s=>s.split(/\s+/).length;
+
+/* ---- comparar ---- */
+const norm=s=>s.normalize("NFC").replace(/[’‘`´]/g,"'");
+const tok=t=>(norm(t).match(/[A-Za-zÀ-ÖØ-öø-ÿ·]+(?:'[A-Za-zÀ-ÖØ-öø-ÿ·]+)?'?|[.,;:!?]/g)||[]);
+const bare=w=>w.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+function lcs(a,b){const m=a.length,n=b.length,T=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)T[i][j]=a[i]===b[j]?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+  const p=[];let i=0,j=0;while(i<m&&j<n){if(a[i]===b[j]){p.push([i,j]);i++;j++}else if(T[i+1][j]>=T[i][j+1])i++;else j++}return p}
+const PN={".":"Falta el <b>punt</b> al final.",",":"Falta la <b>coma</b> (després d'«Ahir»).",};
+function tipFor(o,t){const k=o.toLowerCase();
+  if(PN[o])return PN[o];
+  if(TIPS[k])return TIPS[k];
+  if(t&&bare(o)===bare(t)){
+    if(o.toLowerCase()===t.toLowerCase())return o[0]===o[0].toUpperCase()?`<b>${esc(o)}</b> va amb <b>majúscula</b>: comença la frase o és un nom propi.`:`<b>${esc(o)}</b> va amb <b>minúscula</b>.`;
+    return `<b>${esc(o)}</b>: fixa't en l'<b>accent</b>.`}
+  return `<b>${esc(o)}</b>: fixa't bé en les lletres.`}
+function compare(model,typed){const A=tok(model),B=tok(typed),P=lcs(A,B);P.push([A.length,B.length]);
+  let i=0,j=0,html=[],err=0,tips=[];
+  P.forEach(([pi,pj])=>{const ga=A.slice(i,pi),gb=B.slice(j,pj);
+    ga.forEach((o,k)=>{const t=gb[k];err++;const tp=tipFor(o,t);if(!tips.includes(tp))tips.push(tp);
+      html.push(`<span class="err"><s>${t?esc(t):"&nbsp;—&nbsp;"}</s><ins>${esc(o)}</ins></span>`)});
+    gb.slice(ga.length).forEach(t=>{err++;html.push(`<span class="err"><s>${esc(t)}</s><ins>&nbsp;</ins></span>`);});
+    if(pi<A.length){html.push(esc(A[pi]))}
+    i=pi+1;j=pj+1});
+  if(!tips.length&&err)tips.push("Has escrit alguna paraula de més.");
+  return {err,html:html.join(" ").replace(/ ([.,])/g,"$1").replace(/ (<span class="err"><s>[^<]*<\/s><ins>[.,]<\/ins><\/span>)/g,"$1"),tips}}
+function tipsHTML(t){return t.length?`<div class="tips">💡 <b>Recorda:</b><ul>${t.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+
+/* ---- on escriu? ---- */
+let where=(()=>{try{return localStorage.getItem("dictatOn")||"pantalla"}catch(e){return "pantalla"}})();
+function setWhere(w){where=w;try{localStorage.setItem("dictatOn",w)}catch(e){}}
+function whereHTML(){return `<div class="mode" id="where"><button data-w="pantalla" aria-pressed="${where==="pantalla"}">⌨️ Escric a la pantalla</button><button data-w="llibreta" aria-pressed="${where==="llibreta"}">📓 Escric a la llibreta</button></div>`}
+function bindWhere(re){document.querySelectorAll("#where button").forEach(b=>b.onclick=()=>{setWhere(b.dataset.w);re()})}
+
+function endCard(ok,total,again){const st=Math.round(ok/total*5);tone(true);moveTrain(1,1);
+  $("stage").innerHTML=`<div class="card"><div class="cat">HAS ARRIBAT A L'ESTACIÓ!</div><div class="stars">${"★".repeat(st)}${"☆".repeat(5-st)}</div>
+  <div class="word">${ok} de ${total}</div><p class="q">${ok>=total?"Ets el maquinista campió! 🏆":ok>=total*.6?"Molt bon viatge!":"Tornem a pujar al tren?"}</p>
+  <button class="big" id="again">🔁 Tornar a jugar</button></div>`;$("again").onclick=again}
+
+/* ============ 1. FRASE A FRASE ============ */
+let fI=0,fOk=0,fAns=[],fChecked=false;
+function fraIntro(){stopSpeak();moveTrain(0,1);$("score").textContent=DICTAT.t;
+  $("stage").innerHTML=`<div class="card"><div class="cat">✏️ ${DICTAT.t.toUpperCase()}</div>
+   <p class="q">T'ho dic a trossets: escolta i escriu. Compte amb les <b>majúscules</b>, els <b>accents</b>, els <b>apòstrofs</b> i els <b>punts</b>!</p>
+   ${whereHTML()}
+   <button class="big" id="go">🚂 Comencem!</button></div>
+   <div class="tips">💡 <b>Paraules difícils d'aquest dictat:</b><ul>
+   <li><b>rr</b>: carrer · <b>h</b>: hi ha, hotel, hospital, ahir, hort, horitzó</li>
+   <li><b>v / b</b>: meva, avi · treballa, dibuixat, amb</li>
+   <li><b>apòstrof</b>: d'en, l'hospital, l'hort · <b>accent</b>: Mataró, horitzó</li>
+   <li><b>majúscula</b>: Robert, Roger, Rita, Mataró</li></ul></div>`;
+  bindWhere(fraIntro);$("go").onclick=()=>{fI=0;fOk=0;fAns=[];fraShow()}}
+function fraParts(i){const f=DICTAT.frases[i],last=i===DICTAT.frases.length-1;
+  return f.parts.map((p,k)=>({raw:p,say:voz(p,last&&k===f.parts.length-1)}))}
+function fraPlay(rate=.75){const ps=fraParts(fI);
+  speakSeq(ps,rate,raw=>1200+words(raw)*(where==="llibreta"?1500:1100),k=>{if($("fInfo"))$("fInfo").textContent=`🔊 Tros ${k+1} de ${ps.length}`},()=>{if($("fInfo"))$("fInfo").textContent="✏️ Ja pots acabar d'escriure. Vols que ho repeteixi?"})}
+function fraShow(){fChecked=false;const N=DICTAT.frases.length,f=DICTAT.frases[fI];
+  $("score").textContent=`${DICTAT.t} · Frase ${fI+1} de ${N}`;moveTrain(fI,N);
+  const pant=where==="pantalla";
+  $("stage").innerHTML=`<div class="card"><div class="cat">ESCOLTA I ESCRIU · FRASE ${fI+1} DE ${N}</div>
+   <div class="row"><button class="btn" id="fT">🧩 A trossets</button><button class="btn" id="fW" style="background:var(--yel);color:var(--fg)">🔊 Tota la frase</button><button class="btn grey" id="fS">🐢 A poc a poc</button></div>
+   <div class="pinfo" id="fInfo"></div>
+   ${pant?`<textarea class="dict" id="fIn" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Escriu aquí la frase…">${esc(fAns[fI]||"")}</textarea>`
+        :`<p class="q">📓 Escriu la frase a la llibreta. Quan acabis, mira com s'escriu.</p>`}
+   <div id="fFix"></div>
+   <div class="row" id="fBtns"><button class="big" id="fN">${pant?"✅ Corregir":"👀 Mira com s'escriu"}</button></div>
+   <button class="btn grey" id="fMum" style="align-self:center;font-size:.85rem">👁 Per a la mama</button><div id="fSec"></div></div>
+   ${pant&&fI>0?`<div class="card"><div class="cat">EL QUE PORTES ESCRIT</div><p class="written">${fAns.slice(0,fI).map(esc).join("<br>")}</p></div>`:""}`;
+  $("fT").onclick=()=>fraPlay(.75);
+  $("fS").onclick=()=>fraPlay(.5);
+  $("fW").onclick=()=>{stopSpeak();utter(voz(f.x,fI===N-1),.8)};
+  $("fMum").onclick=()=>{$("fSec").innerHTML=$("fSec").innerHTML?"":`<div class="secret">${esc(f.x)}</div>`};
+  $("fN").onclick=fraCheck;
+  setTimeout(()=>{fraPlay(.75);if($("fIn"))$("fIn").focus({preventScroll:true})},400);
+}
+function fraCheck(){const f=DICTAT.frases[fI],N=DICTAT.frases.length,last=fI===N-1;
+  if(where==="pantalla"){
+    const v=$("fIn").value.trim();if(!v){$("fFix").innerHTML='<div class="fb info">Primer escriu la frase ✏️</div>';return}
+    fAns[fI]=v;stopSpeak();const r=compare(f.x,v);const good=r.err===0;if(good)fOk++;tone(good);
+    $("fFix").innerHTML=`<div class="corr">${r.html}</div><div class="fb ${good?"ok":"bad"}">${good?pick(PRAISE):`${r.err} ${r.err===1?"error":"errors"}`}</div>${tipsHTML(r.tips)}`;
+    $("fBtns").innerHTML=`${good?"":`<button class="btn grey" id="fRe">✏️ Tornar-ho a provar</button>`}<button class="big" id="fNx">${last?"🏁 Veure el resultat":"Següent frase ➜"}</button>`;
+    if($("fRe"))$("fRe").onclick=fraShow;
+  }else{
+    stopSpeak();
+    $("fFix").innerHTML=`<div class="cat">AIXÍ S'ESCRIU</div><div class="model">${f.hl}</div>
+      <p class="q">Compara-la amb la teva, lletra a lletra. Les parts <mark style="background:#ffe08a">en groc</mark> són les difícils.</p>`;
+    $("fBtns").innerHTML=`<button class="btn ok" id="fY">✅ La tinc bé</button><button class="btn bad" id="fNo">✏️ He fet algun error</button>`;
+    $("fY").onclick=()=>{fOk++;tone(true);fraNext()};
+    $("fNo").onclick=()=>{tone(false);$("fFix").insertAdjacentHTML("beforeend",`<div class="tips">💡 Corregeix-la a la llibreta (copia-la ben feta al costat) i seguim!</div>`);
+      $("fBtns").innerHTML=`<button class="big" id="fNx">${last?"🏁 Veure el resultat":"Següent frase ➜"}</button>`;$("fNx").onclick=fraNext};
+    return}
+  $("fNx").onclick=fraNext}
+function fraNext(){fI++;if(fI<DICTAT.frases.length)fraShow();else endCard(fOk,DICTAT.frases.length,fraIntro)}
+
+/* ============ 2. PARAULES DIFÍCILS ============ */
+let pList=[],pI=0,pOk=0,pTry=0;
+function parIntro(){stopSpeak();moveTrain(0,1);$("score").textContent="Paraules difícils";
+  $("stage").innerHTML=`<div class="card"><div class="cat">🎯 PARAULES DIFÍCILS</div>
+   <p class="q">Et dic una paraula (o dues) del dictat. Escriu-la i el tren avança!</p>
+   <button class="big" id="go">🚂 Comencem! (10 paraules)</button>
+   <button class="btn grey" id="all" style="align-self:center">Totes (${PARAULES.length})</button></div>`;
+  $("go").onclick=()=>parStart(10);$("all").onclick=()=>parStart(PARAULES.length)}
+function parStart(n){pList=shuffle(PARAULES).slice(0,n);pI=0;pOk=0;parShow()}
+function parShow(){pTry=0;const N=pList.length,w=pList[pI];moveTrain(pI,N);$("score").textContent=`Paraula ${pI+1} de ${N}`;
+  $("stage").innerHTML=`<div class="card"><div class="cat">ESCOLTA I ESCRIU · ${pI+1} DE ${N}</div>
+   <div class="row"><button class="btn" id="pL">🔊 Escoltar</button><button class="btn grey" id="pS">🐢 A poc a poc</button></div>
+   <input class="dict" id="pIn" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Escriu aquí…">
+   <div id="pFb"></div>
+   <div class="row" id="pBtns"><button class="big" id="pC">✅ Comprovar</button></div></div>`;
+  $("pL").onclick=()=>{stopSpeak();utter(w,.75)};$("pS").onclick=()=>{stopSpeak();utter(w,.45)};
+  $("pC").onclick=parCheck;$("pIn").onkeydown=e=>{if(e.key==="Enter")parCheck()};
+  setTimeout(()=>{stopSpeak();utter(w,.75);if($("pIn"))$("pIn").focus({preventScroll:true})},350)}
+function parCheck(){const w=pList[pI],v=$("pIn").value.trim();if(!v)return;
+  // els noms propis porten majúscula; la resta, no ens importa la primera lletra
+  const tgt=w,val=/^[A-ZÀ-Ý]/.test(w)?v:v.replace(/^./,c=>c.toLowerCase());
+  const r=compare(tgt,val);
+  if(r.err===0){pOk+=pTry===0?1:0;tone(true);
+    $("pFb").innerHTML=`<div class="fb ok">${pick(PRAISE)}</div>`;pNextBtn();return}
+  pTry++;tone(false);$("pIn").classList.remove("shake");void $("pIn").offsetWidth;$("pIn").classList.add("shake");
+  if(pTry<2){$("pFb").innerHTML=`<div class="fb bad">Gairebé! Torna-ho a provar.</div>${tipsHTML(r.tips)}`;return}
+  $("pFb").innerHTML=`<div class="corr" style="text-align:center">${r.html}</div><div class="fb info">S'escriu: <b>${esc(w)}</b></div>${tipsHTML(r.tips)}`;pNextBtn()}
+function pNextBtn(){$("pBtns").innerHTML=`<button class="big" id="pN">${pI<pList.length-1?"Següent ➜":"🏁 Veure el resultat"}</button>`;
+  $("pN").onclick=()=>{pI++;if(pI<pList.length)parShow();else endCard(pOk,pList.length,parIntro)};$("pN").focus()}
+
+/* ============ 3. DICTAT SEGUIT ============ */
+let sChunks=[],sIdx=0,sPlaying=false,sGap=1;
+function segIntro(){stopSpeak();moveTrain(0,1);$("score").textContent=`${DICTAT.t} · Dictat seguit`;
+  const N=DICTAT.frases.length;
+  sChunks=DICTAT.frases.flatMap((f,i)=>f.parts.map((p,k)=>({raw:p,say:voz(p,i===N-1&&k===f.parts.length-1)})));sIdx=0;sPlaying=false;
+  const pant=where==="pantalla";
+  $("stage").innerHTML=`<div class="card"><div class="cat">📖 COM A L'ESCOLA: TOT EL DICTAT SEGUIT</div>
+   ${whereHTML()}
+   <div class="player">
+    <div class="pcol"><button class="pbtn" id="sRe">⏮</button><span>Des del<br>principi</span></div>
+    <div class="pcol"><button class="pbtn" id="sPrev">⏪</button><span>Tros<br>anterior</span></div>
+    <div class="pcol"><button class="pbtn big2" id="sPlay">▶️</button><span id="sLbl">Començar</span></div>
+    <div class="pcol"><button class="pbtn" id="sRep">🔁</button><span>Repetir<br>tros</span></div>
+   </div>
+   <div class="pinfo" id="sInfo">Prem ▶️ per començar. Prem ⏸ si necessites més temps.</div>
+   <div class="pdots" id="sDots"></div>
+   <div class="mode" id="sSpeed"><span style="align-self:center;color:var(--muted);font-size:.9rem">Pausa entre trossos:</span>
+    <button data-g="0.7">Curta</button><button data-g="1">Normal</button><button data-g="1.6">Llarga</button></div>
+   ${pant?`<textarea class="dict" id="sAll" rows="7" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Escriu aquí tot el dictat…"></textarea>`:`<p class="q">📓 Escriu a la llibreta. Al final podràs veure com s'escriu.</p>`}
+   <button class="big" id="sEnd">${pant?"✅ Acabar i corregir":"👀 Mira com s'escriu"}</button><div id="sFix"></div></div>`;
+  bindWhere(segIntro);
+  const sp=()=>$("sSpeed").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.g===sGap));sp();
+  $("sSpeed").querySelectorAll("button").forEach(b=>b.onclick=()=>{sGap=+b.dataset.g;sp()});
+  $("sPlay").onclick=()=>sPlaying?sPause():sGo(sIdx);
+  $("sPrev").onclick=()=>sGo(Math.max(0,sIdx-1));
+  $("sRep").onclick=()=>sGo(Math.min(sIdx,sChunks.length-1));
+  $("sRe").onclick=()=>sGo(0);
+  $("sEnd").onclick=segEnd;sDots()}
+function sDots(){if(!$("sDots"))return;
+  $("sDots").innerHTML=sChunks.map((c,i)=>`<button class="pd${i<sIdx?" done":""}${i===sIdx?" now":""}" data-i="${i}">${i+1}</button>`).join("");
+  $("sDots").querySelectorAll(".pd").forEach(b=>b.onclick=()=>sGo(+b.dataset.i));moveTrain(sIdx,sChunks.length)}
+function sPause(){stopSpeak();sPlaying=false;$("sPlay").textContent="▶️";$("sLbl").textContent="Seguir";
+  $("sInfo").innerHTML=`⏸ En pausa al tros ${Math.min(sIdx+1,sChunks.length)} de ${sChunks.length}. Prem ▶️ per seguir.`}
+function sGo(i){sIdx=i>=sChunks.length?0:i;sPlaying=true;$("sPlay").textContent="⏸";$("sLbl").textContent="Pausa";
+  const rest=sChunks.slice(sIdx),base=sIdx;
+  speakSeq(rest,.72,raw=>(1500+words(raw)*(where==="llibreta"?1600:1200))*sGap,
+    k=>{sIdx=base+k;sDots();$("sInfo").textContent=`🔊 Tros ${sIdx+1} de ${sChunks.length}`},
+    ()=>{sPlaying=false;sIdx=sChunks.length;sDots();$("sPlay").textContent="▶️";$("sLbl").textContent="Començar";
+      $("sInfo").innerHTML="🏁 Fi del dictat! Repassa el que has escrit.";moveTrain(1,1)});
+  if($("sAll"))$("sAll").focus({preventScroll:true})}
+function segEnd(){stopSpeak();sPlaying=false;const N=DICTAT.frases.length,model=DICTAT.frases.map(f=>f.x).join(" ");
+  if(where==="pantalla"){const v=$("sAll").value.trim();if(!v){$("sInfo").textContent="Primer escriu el dictat ✏️";return}
+    const r=compare(model,v);tone(r.err===0);moveTrain(1,1);
+    const st=Math.max(0,5-Math.ceil(r.err/2));
+    $("sFix").innerHTML=`<div class="stars">${"★".repeat(st)}${"☆".repeat(5-st)}</div>
+      <div class="fb ${r.err?"bad":"ok"}">${r.err?`${r.err} ${r.err===1?"error":"errors"}`:"Cap error! "+pick(PRAISE)}</div>
+      <div class="corr">${r.html}</div>${tipsHTML(r.tips)}<button class="big" id="sAg">🔁 Tornar-ho a fer</button>`;
+  }else{
+    $("sFix").innerHTML=`<div class="cat">AIXÍ S'ESCRIU</div><div class="model">${DICTAT.frases.map(f=>f.hl).join("<br>")}</div>
+     <p class="q">Compta els errors de la llibreta i corregeix-los. Les parts <mark style="background:#ffe08a">en groc</mark> són les difícils.</p><button class="big" id="sAg">🔁 Tornar-ho a fer</button>`}
+  $("sAg").onclick=segIntro;$("sFix").scrollIntoView({behavior:"smooth",block:"start"})}
+
+/* ============ PESTANYES ============ */
+const VIEWS={fra:fraIntro,par:parIntro,seg:segIntro};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-pressed",x===b));VIEWS[b.dataset.t]()});
+window.addEventListener("resize",()=>{});
+fraIntro();
+</script>
+</body></html>
