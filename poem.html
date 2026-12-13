@@ -38,6 +38,10 @@ a.home{font-size:.9rem;color:var(--muted);text-decoration:none;font-weight:600}
 .poem .ln{display:block;border-radius:8px;padding:0 6px;transition:background .2s}
 .poem .ln.now{background:#ffe7b8}
 .poem .ln.in{padding-left:1.4em}
+.poem .ln.other{color:#a8998a;font-weight:400;font-size:1.1rem}
+.poem .ln.me{font-weight:600}
+.who{font-size:.75rem;font-weight:700;border-radius:999px;padding:1px 7px;margin-right:4px;vertical-align:middle}
+.who.o{background:var(--accent);color:#fff}.who.a{background:var(--line);color:var(--muted)}
 .poem .ttl{font-weight:700;font-size:1.5rem;text-align:center;display:block;margin-bottom:6px;letter-spacing:.04em}
 .hid{color:var(--accent);font-weight:700;letter-spacing:.06em;cursor:pointer;border-bottom:2px dotted var(--accent)}
 .line{font-size:1.35rem;line-height:1.8;font-weight:500}
@@ -53,7 +57,7 @@ a.home{font-size:.9rem;color:var(--muted);text-decoration:none;font-weight:600}
 .lbtn.right{background:var(--ok);border-color:var(--ok);color:#fff}
 .lbtn:disabled{cursor:default}
 .built{text-align:left;font-size:1.15rem;line-height:1.6;min-height:2em;background:#fff8ec;border-radius:12px;padding:8px 12px}
-.built div::before{content:"🚃 "}
+
 .tips{text-align:left;background:#fff6dc;border-radius:12px;padding:8px 12px;font-size:1rem;color:#5b4a10}
 .warn{background:#fde9e4;color:#8a2a20;border-radius:12px;padding:10px 12px;font-size:.95rem;text-align:left}
 input[type=range]{width:100%;accent-color:var(--accent)}
@@ -83,6 +87,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 const TITLE="Thanksgiving";
 const POEM=["The year has turned its circle,","the seasons come and go.","The harvest all is gathered in","and chilly north winds blow.","Orchards have shared their treasures,","the fields, their yellow grain.","So open wide the doorway,","THANKSGIVING comes again!"];
 const INDENT=[false,true,false,true,false,true,false,false];
+const MINE=[0,1,4,5]; // versos que diu l'Odin (O); la resta els diu el company (A)
+const mine=i=>MINE.includes(i);
 // paraules clau que es poden amagar (no amaguem "the", "and"...)
 const SMALL=/^(the|and|its|all|is|in|so|their|have|has|come|go)$/i;
 
@@ -119,50 +125,53 @@ function endCard(ok,total,again){const st=Math.round(ok/total*5);tone(true);move
 /* ===== 1. LEARN IT (listen + fade out) ===== */
 let lvl=0,lPlaying=false,lCur=0,lRate=.8,lGap=1.5;
 const ORDER=(()=>{let k=0;return POEM.map(l=>l.split(" ").map(w=>{k++;return (k*7)%5}))})(); // ordre fix per anar amagant
-function maskWord(w,i,j){if(lvl===0||j===0&&i===0)return esc(w);
+function maskWord(w,i,j){if(lvl===0||!mine(i)||j===0)return esc(w);
   if(lvl<5&&ORDER[i][j]>=lvl)return esc(w);
   const core=clean(w),p=w.slice(core.length);
   return `<span class="hid" data-w="${esc(core)}">${esc(core[0])}${"_".repeat(Math.max(1,core.length-1))}</span>${esc(p)}`}
 function lrnIntro(){stopSpeak();lPlaying=false;$("score").textContent="Learn it by heart";moveTrain(lvl,5);
   $("stage").innerHTML=`<div class="card"><div class="cat">🎧 LISTEN, READ AND SAY IT ALOUD</div>
-   <div class="row"><button class="btn" id="lP">▶️ Listen</button><button class="btn grey" id="lS">🐢 Slowly</button><button class="btn grey" id="lE">🗣️ Echo mode</button></div>
+   <div class="row"><button class="btn" id="lP">▶️ Listen</button><button class="btn grey" id="lS">🐢 Slowly</button><button class="btn grey" id="lE">🎤 Your turn!</button></div>
    <div class="pinfo" id="lInfo" style="color:var(--muted);font-size:.95rem;min-height:1.3em"></div>
    <div class="poem" id="poem"></div>
    <div class="cat" style="margin-top:6px">HIDE WORDS: LEVEL <span id="lv">${lvl}</span> / 5</div>
    <input type="range" min="0" max="5" step="1" value="${lvl}" id="lRange">
-   <p class="q" style="font-size:.95rem;color:var(--muted)">Move the slider to hide more words. Say the poem aloud. Tap a hidden word to peek 👀</p></div>
-   <div class="tips">💡 <b>Per a la mama:</b> comença al nivell 0 llegint junts; quan el digui bé, puja un nivell. Al nivell 5 el diu de memòria només amb la primera lletra. L'<b>Echo mode</b> diu un vers i deixa un silenci perquè Odin el repeteixi.</div>`;
+   <p class="q" style="font-size:.95rem;color:var(--muted)">Your lines are the ⭐ ones. Move the slider to hide more words. Tap a hidden word to peek 👀</p></div>
+   <div class="tips">💡 <b>Per a la mama:</b> comença al nivell 0 llegint junts; quan el digui bé, puja un nivell. Al nivell 5 el diu de memòria només amb la primera lletra. Només s'amaguen els seus versos (⭐ 1-2 i 5-6); els del company (A) surten en gris com a pista. Amb <b>🎤 Your turn!</b> la veu fa de company: diu els versos A i, als versos d'Odin, calla perquè els digui ell i després els diu per comprovar-ho.</div>`;
   drawPoem();
   $("lRange").oninput=e=>{lvl=+e.target.value;$("lv").textContent=lvl;moveTrain(lvl,5);drawPoem()};
   $("lP").onclick=()=>lToggle(.8,1.0);$("lS").onclick=()=>lToggle(.55,1.0);$("lE").onclick=()=>lToggle(.75,3.2)}
-function drawPoem(now=-1){$("poem").innerHTML=`<span class="ttl">${TITLE.toUpperCase()}</span>`+POEM.map((l,i)=>`<span class="ln${INDENT[i]?" in":""}${i===now?" now":""}">${l.split(" ").map((w,j)=>maskWord(w,i,j)).join(" ")}</span>`).join("");
+function drawPoem(now=-1){$("poem").innerHTML=`<span class="ttl">${TITLE.toUpperCase()}</span>`+POEM.map((l,i)=>`<span class="ln${INDENT[i]?" in":""}${i===now?" now":""} ${mine(i)?"me":"other"}"><span class="who ${mine(i)?"o":"a"}">${mine(i)?"⭐ YOU":"👦 A"}</span>${l.split(" ").map((w,j)=>maskWord(w,i,j)).join(" ")}</span>`).join("");
   $("poem").querySelectorAll(".hid").forEach(h=>h.onclick=()=>{h.textContent=h.dataset.w;h.style.letterSpacing="0";say(h.dataset.w)})}
 function lBtns(){const b=$("lP");if(!b)return;b.textContent=lPlaying?"⏸ Pause":(lCur>0?"▶️ Continue":"▶️ Listen")}
 function lToggle(rate,gap){if(lPlaying){stopSpeak();lPlaying=false;lBtns();$("lInfo").textContent=`⏸ Paused at line ${lCur+1}.`;return}
   if(rate!==lRate||gap!==lGap){lRate=rate;lGap=gap;if(lCur>=POEM.length)lCur=0}
   lPlaying=true;lBtns();stopSpeak();const my=gen;
-  const step=()=>{if(my!==gen)return;if(lCur>=POEM.length){lPlaying=false;lCur=0;lBtns();drawPoem();$("lInfo").textContent="🏁 The end! Now you try 🗣️";return}
-    drawPoem(lCur);$("lInfo").textContent=lGap>2?`🗣️ Line ${lCur+1}: listen… now you say it!`:`🔊 Line ${lCur+1} of ${POEM.length}`;
-    utter(POEM[lCur],lRate,()=>{if(my!==gen)return;const n=POEM[lCur].split(" ").length;lCur++;tmr=setTimeout(step,lGap>2?1200+n*700:400*lGap)})};
+  const step=()=>{if(my!==gen)return;if(lCur>=POEM.length){lPlaying=false;lCur=0;lBtns();drawPoem();$("lInfo").textContent="🏁 The end! Well done 👏";return}
+    drawPoem(lCur);const n=POEM[lCur].split(" ").length,turn=lGap>2&&mine(lCur);
+    const next=()=>{if(my!==gen)return;lCur++;tmr=setTimeout(step,turn?800:400*Math.min(lGap,1.5))};
+    if(turn){$("lInfo").innerHTML=`🎤 <b>Your turn!</b> Say line ${lCur+1}…`;
+      tmr=setTimeout(()=>{if(my!==gen)return;$("lInfo").textContent=`✅ Check: line ${lCur+1}`;utter(POEM[lCur],lRate,next)},2000+n*800)}
+    else{$("lInfo").textContent=lGap>2?`👦 Your partner says line ${lCur+1}`:`🔊 Line ${lCur+1} of ${POEM.length}`;utter(POEM[lCur],lRate,next)}};
   setTimeout(step,150)}
 
 /* ===== 2. MISSING WORDS ===== */
-let mLvl=1,mI=0,mOk=0,mMiss=0,mHide=[],mFill=0;
+let mK=0,mLvl=1,mI=0,mOk=0,mMiss=0,mHide=[],mFill=0;
 function misIntro(){stopSpeak();moveTrain(0,1);$("score").textContent="Missing words";
   $("stage").innerHTML=`<div class="card"><div class="cat">🧩 FILL IN THE MISSING WORDS</div>
    <p class="q">Read the line and tap the words in the right order.</p>
    <div class="mode" id="mL"><button data-l="1" aria-pressed="${mLvl===1}">🟢 1 word</button><button data-l="2" aria-pressed="${mLvl===2}">🟡 2 words</button><button data-l="9" aria-pressed="${mLvl===9}">🔴 Whole line</button></div>
    <button class="big" id="go">🚂 Start!</button></div>`;
   $("mL").querySelectorAll("button").forEach(b=>b.onclick=()=>{mLvl=+b.dataset.l;misIntro()});
-  $("go").onclick=()=>{mI=0;mOk=0;misShow()}}
-function misShow(){stopSpeak();mMiss=0;mFill=0;const ws=POEM[mI].split(" ");moveTrain(mI,POEM.length);$("score").textContent=`Missing words · Line ${mI+1} of ${POEM.length}`;
+  $("go").onclick=()=>{mK=0;mOk=0;misShow()}}
+function misShow(){stopSpeak();mI=MINE[mK];mMiss=0;mFill=0;const ws=POEM[mI].split(" ");moveTrain(mK,MINE.length);$("score").textContent=`Missing words · ${mK+1} of ${MINE.length}`;
   if(mLvl===9)mHide=ws.map((_,j)=>j);
   else{const cand=ws.map((w,j)=>j).filter(j=>!SMALL.test(clean(ws[j])));mHide=shuffle(cand.length?cand:ws.map((_,j)=>j)).slice(0,mLvl).sort((a,b)=>a-b)}
   const right=mHide.map(j=>clean(ws[j]));
   const others=shuffle(POEM.flatMap((l,i)=>i===mI?[]:l.split(" ").map(clean)).filter(w=>!SMALL.test(w)&&!right.includes(w)));
   const bank=shuffle([...right,...others.slice(0,mLvl===9?2:3)]);
-  const prev=mI>0?`<p class="q" style="color:var(--muted);font-size:.95rem">${esc(POEM[mI-1])}</p>`:"";
-  $("stage").innerHTML=`<div class="card"><div class="cat">LINE ${mI+1} OF ${POEM.length}</div>${prev}
+  const prev=mI>0?`<p class="q" style="color:var(--muted);font-size:.95rem">${mine(mI-1)?"⭐":"👦 A:"} ${esc(POEM[mI-1])}</p>`:`<p class="q" style="color:var(--muted);font-size:.95rem">🎬 The poem starts…</p>`;
+  $("stage").innerHTML=`<div class="card"><div class="cat">⭐ YOUR LINE ${mI+1}</div>${prev}
    <div class="line" id="mLine">${ws.map((w,j)=>mHide.includes(j)?`<span class="slot" data-j="${j}">&nbsp;</span>${esc(w.slice(clean(w).length))}`:esc(w)).join(" ")}</div>
    <div class="bank">${bank.map((w,k)=>`<button class="chip" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div>
    <div class="row"><button class="btn grey" id="mH">🔊 Hint</button></div><div id="mFb"></div></div>`;
@@ -171,39 +180,42 @@ function misShow(){stopSpeak();mMiss=0;mFill=0;const ws=POEM[mI].split(" ");move
 function misTap(c,right){if(mFill>=right.length)return;
   if(c.dataset.w===right[mFill]){const s=$("mLine").querySelectorAll(".slot")[mFill];s.textContent=right[mFill];s.classList.add("filled");c.disabled=true;mFill++;
     if(mFill===right.length){const ok=mMiss===0;if(ok)mOk++;tone(true);say(POEM[mI],.85);
-      $("mFb").innerHTML=`<div class="fb ok">${pick(PRAISE)}</div><button class="big" id="mN">${mI<POEM.length-1?"Next line ➜":"🏁 Finish"}</button>`;
-      $("mN").onclick=()=>{mI++;if(mI<POEM.length)misShow();else endCard(mOk,POEM.length,misIntro)}}}
+      $("mFb").innerHTML=`<div class="fb ok">${pick(PRAISE)}</div><button class="big" id="mN">${mK<MINE.length-1?"Next line ➜":"🏁 Finish"}</button>`;
+      $("mN").onclick=()=>{mK++;if(mK<MINE.length)misShow();else endCard(mOk,MINE.length,misIntro)}}}
   else{mMiss++;tone(false);c.classList.remove("wrong");void c.offsetWidth;c.classList.add("wrong");setTimeout(()=>c.classList.remove("wrong"),450);
     $("mFb").innerHTML=`<div class="fb bad">Not that one. Try again!</div>`}}
 
 /* ===== 3. WHAT COMES NEXT? ===== */
 let nList=[],nI=0,nOk=0;
 function nxtIntro(){stopSpeak();moveTrain(0,1);$("score").textContent="What comes next?";
-  $("stage").innerHTML=`<div class="card"><div class="cat">➡️ WHAT COMES NEXT?</div><p class="q">I say a line. You choose the line that comes after it.</p><button class="big" id="go">🚂 Start!</button></div>`;
-  $("go").onclick=()=>{nList=shuffle([0,1,2,3,4,5,6]);nI=0;nOk=0;nxtShow()}}
-function nxtShow(){const i=nList[nI],a=POEM[i+1];moveTrain(nI,nList.length);$("score").textContent=`What comes next? · ${nI+1} of ${nList.length}`;
-  const opts=shuffle([a,...shuffle(POEM.filter((l,k)=>k!==i+1&&k!==i)).slice(0,2)]);
+  $("stage").innerHTML=`<div class="card"><div class="cat">➡️ WHAT COMES NEXT?</div><p class="q">I say a line. You choose <b>your</b> line that comes after it.</p><button class="big" id="go">🚂 Start!</button></div>`;
+  $("go").onclick=()=>{nList=shuffle(MINE.map(k=>k-1).concat(MINE.map(k=>k-1)));nI=0;nOk=0;nxtShow()}}
+function nxtShow(){const i=nList[nI],a=POEM[i+1],cue=i<0?"🎬 The poem starts…":(mine(i)?"⭐ ":"👦 A: ")+POEM[i];moveTrain(nI,nList.length);$("score").textContent=`What comes next? · ${nI+1} of ${nList.length}`;
+  const opts=shuffle([a,...shuffle(MINE.filter(k=>k!==i+1&&k!==i).map(k=>POEM[k])).slice(0,2)]);
   $("stage").innerHTML=`<div class="card"><div class="cat">QUESTION ${nI+1} OF ${nList.length}</div>
-   <div class="line" style="background:#fff8ec;border-radius:12px;padding:8px">${esc(POEM[i])}</div><p class="q">…and then?</p>
+   <div class="line" style="background:#fff8ec;border-radius:12px;padding:8px">${esc(cue)}</div><p class="q">…and then?</p>
    <div class="lines">${opts.map(o=>`<button class="lbtn" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div><div id="nFb"></div></div>`;
-  say(POEM[i],.85);
+  if(i>=0)say(POEM[i],.85);
   $("stage").querySelectorAll(".lbtn").forEach(b=>b.onclick=()=>{const ok=b.dataset.o===a;
     $("stage").querySelectorAll(".lbtn").forEach(z=>{z.disabled=true;if(z.dataset.o===a)z.classList.add("right")});
-    if(!ok)b.classList.add("wrong");else nOk++;tone(ok);say(POEM[i]+" "+a,.85);
+    if(!ok)b.classList.add("wrong");else nOk++;tone(ok);say((i>=0?POEM[i]+" ":"")+a,.85);
     $("nFb").innerHTML=`<div class="fb ${ok?"ok":"bad"}">${ok?pick(PRAISE):"Oops! Listen again 👂"}</div><button class="big" id="nN">${nI<nList.length-1?"Next ➜":"🏁 Finish"}</button>`;
     $("nN").onclick=()=>{nI++;if(nI<nList.length)nxtShow();else endCard(nOk,nList.length,nxtIntro)}})}
 
 /* ===== 4. ORDER THE LINES ===== */
 let oNext=0,oMiss=0;
-function ordIntro(){stopSpeak();oNext=0;oMiss=0;moveTrain(0,1);$("score").textContent="Order the lines";
-  $("stage").innerHTML=`<div class="card"><div class="cat">🚃 BUILD THE POEM TRAIN</div><p class="q">Tap the lines in the right order. Each line is a new wagon!</p>
-   <div class="built" id="oB"></div><div class="lines" id="oL">${shuffle(POEM.map((l,i)=>i)).map(i=>`<button class="lbtn" data-i="${i}">${esc(POEM[i])}</button>`).join("")}</div><div id="oFb"></div></div>`;
+let oK=0;
+function ordAuto(){while(oNext<POEM.length&&!mine(oNext)){$("oB").insertAdjacentHTML("beforeend",`<div style="color:#a8998a">👦 A: ${esc(POEM[oNext])}</div>`);oNext++}}
+function ordIntro(){stopSpeak();oNext=0;oK=0;oMiss=0;moveTrain(0,1);$("score").textContent="Order your lines";
+  $("stage").innerHTML=`<div class="card"><div class="cat">🚃 BUILD THE POEM TRAIN</div><p class="q">Tap <b>your</b> lines in the right order. Your partner's lines join the train by themselves!</p>
+   <div class="built" id="oB"></div><div class="lines" id="oL">${shuffle(MINE).map(i=>`<button class="lbtn" data-i="${i}">${esc(POEM[i])}</button>`).join("")}</div><div id="oFb"></div></div>`;
+  ordAuto();
   $("oL").querySelectorAll(".lbtn").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
-    if(i===oNext){tone(true);say(POEM[i],.9);$("oB").insertAdjacentHTML("beforeend",`<div>${esc(POEM[i])}</div>`);b.remove();oNext++;moveTrain(oNext,POEM.length);
-      $("oFb").innerHTML="";$("score").textContent=`Order the lines · ${oNext} of ${POEM.length}`;
-      if(oNext===POEM.length){const ok=Math.max(0,POEM.length-oMiss);setTimeout(()=>{endCard(ok,POEM.length,ordIntro);$("stage").insertAdjacentHTML("beforeend",`<div class="card"><div class="poem">${POEM.map((l,k)=>`<span class="ln${INDENT[k]?" in":""}">${esc(l)}</span>`).join("")}</div></div>`)},700)}}
+    if(i===oNext){tone(true);say(POEM[i],.9);$("oB").insertAdjacentHTML("beforeend",`<div>⭐ ${esc(POEM[i])}</div>`);b.remove();oNext++;oK++;ordAuto();moveTrain(oK,MINE.length);
+      $("oFb").innerHTML="";$("score").textContent=`Order your lines · ${oK} of ${MINE.length}`;
+      if(oK===MINE.length){const ok=Math.max(0,MINE.length-oMiss);const html=$("oB").innerHTML;setTimeout(()=>{endCard(ok,MINE.length,ordIntro);$("stage").insertAdjacentHTML("beforeend",`<div class="card"><div class="built">${html}</div></div>`)},700)}}
     else{oMiss++;tone(false);b.classList.remove("wrong");void b.offsetWidth;b.classList.add("wrong");setTimeout(()=>b.classList.remove("wrong"),450);
-      $("oFb").innerHTML=`<div class="fb bad">Not yet! Which line comes ${oNext===0?"first":"after the last one"}?</div>`}})}
+      $("oFb").innerHTML=`<div class="fb bad">Not yet! Which of your lines comes next?</div>`}})}
 
 /* ===== TABS ===== */
 const VIEWS={lrn:lrnIntro,mis:misIntro,nxt:nxtIntro,ord:ordIntro};
